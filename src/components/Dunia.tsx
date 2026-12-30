@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import Ikon, { NamaIkon } from "./Ikon";
 type Props = { place: string; who: string; job: string; look?: string; skin?: string; onTalk: () => void; onExit: () => void };
 
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -142,23 +143,23 @@ export default function Dunia({ place, who, onTalk, onExit }: Props) {
     };
   }, [place]);
 
-  const hold = (key: string, label: string) => (
-    <button className="h-14 w-14 touch-none select-none rounded-full bg-chart/80 text-2xl text-sea" onPointerDown={() => keys.current.add(key)} onPointerUp={() => keys.current.delete(key)} onPointerLeave={() => keys.current.delete(key)}>{label}</button>
+  const hold = (key: string, nama: NamaIkon, label: string) => (
+    <button aria-label={label} className="flex h-14 w-14 items-center justify-center touch-none select-none rounded-full bg-chart/80 text-2xl text-sea" onPointerDown={() => keys.current.add(key)} onPointerUp={() => keys.current.delete(key)} onPointerLeave={() => keys.current.delete(key)}><Ikon nama={nama} /></button>
   );
   return (
     <div className="fixed inset-0 z-30 bg-sea">
       <div ref={host} className="h-full w-full" />
       <div className="absolute inset-x-0 top-0 flex justify-between gap-2 bg-black/50 p-3">
-        <button className="underline" onClick={onExit}>← Peta</button>
+        <button className="underline" onClick={onExit}><Ikon nama="kiri" /> Peta</button>
         <strong className="font-title text-2xl text-brass">{place}</strong>
-        <span>📜 {got}/3</span>
+        <span><Ikon nama="naskah" /> {got}/3</span>
       </div>
       {fail && <p className="absolute inset-x-4 top-20">Perangkat ini tidak mendukung tampilan 3D.</p>}
       <div className="absolute bottom-4 left-4 grid grid-cols-3 gap-1">
-        <span />{hold("w", "▲")}<span />{hold("a", "◀")}{hold("s", "▼")}{hold("d", "▶")}
+        <span />{hold("w", "atas", "Maju")}<span />{hold("a", "kiri", "Kiri")}{hold("s", "bawah", "Mundur")}{hold("d", "kanan", "Kanan")}
       </div>
       <div className="absolute bottom-4 right-4 max-w-[45%] text-right">
-        {close && got === 3 ? <button className="btn text-xl" onClick={onTalk}>💬 Bicara dengan {who}</button>
+        {close && got === 3 ? <button className="btn text-xl" onClick={onTalk}><Ikon nama="dialog" /> Bicara dengan {who}</button>
           : <p className="rounded bg-black/60 p-3">{got < 3 ? "Cari 3 gulungan naskah bercahaya. WASD untuk berjalan, seret layar untuk menoleh." : `Temui ${who} di ujung depan!`}</p>}
       </div>
     </div>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import Misi from "./Misi";
+import Ikon from "../components/Ikon";
 
 type Ev = { id: string; title: string; class: string; status: string; ends_at: string | null; remaining: number | null; duration: number; news: string[] };
 type Data = { now: string; classes: { id: string; name: string }[]; events: Ev[] };
@@ -63,7 +64,7 @@ export default function Acara({ teacher }: { teacher?: boolean }) {
           <h3 className="font-title text-2xl">{e.title}</h3>
           <p>Kelas {e.class}: {LABEL[e.status]}</p>
           <p className="my-2 text-5xl tabular-nums text-brass">{clock(e)}</p>
-          {e.news.map((n, i) => <p key={i} className="mt-2 whitespace-pre-line rounded bg-chart p-3 text-sea">📣 {n}</p>)}
+          {e.news.map((n, i) => <p key={i} className="mt-2 whitespace-pre-line rounded bg-chart p-3 text-sea"><Ikon nama="pengumuman" /> {n}</p>)}
           {e.status !== "draft" && <Misi eventId={e.id} status={e.status} teacher={teacher} />}
           {teacher && (
             <>

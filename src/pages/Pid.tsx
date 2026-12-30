@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Ikon from "../components/Ikon";
 // jawaban benar selalu di urutan pertama; diacak saat tampil
 const BANK: Record<string, string[][]> = {
   X: [["Kerajaan yang meninggalkan prasasti Yupa", "Kutai", "Sriwijaya", "Demak"], ["Raja Majapahit pada masa puncak kejayaan", "Hayam Wuruk", "Ken Arok", "Purnawarman"], ["Kerajaan Islam besar pertama di Jawa", "Demak", "Ternate", "Gowa"], ["Sumpah Palapa diucapkan oleh", "Gajah Mada", "Raden Wijaya", "Balaputradewa"]],
@@ -24,13 +25,13 @@ export default function Pid() {
   return (
     <main className="p-6 text-center">
       {item ? <>
-        <p className="text-3xl">Soal {n + 1}/{BANK[level].length} · ⏱ {time}</p>
+        <p className="text-3xl">Soal {n + 1}/{BANK[level].length} · <Ikon nama="jam" /> {time}</p>
         <h1 className="my-8 text-5xl">{item[0]}</h1>
         <div className="grid gap-4 md:grid-cols-3">
           {opts.map(o => <div key={o} className={`rounded-xl border-4 p-10 text-4xl ${show && o === item[1] ? "border-brass bg-brass text-sea" : "border-chart/40"}`}>{o}</div>)}
         </div>
         <button className="btn mt-8 text-2xl" onClick={() => show ? setN(n + 1) : setShow(true)}>{show ? "Lanjut" : "Buka jawaban"}</button>
-      </> : <><h1 className="text-6xl text-brass">🏆 Selesai!</h1><button className="btn mt-6" onClick={() => { setLevel(""); setScore([0, 0, 0, 0, 0, 0]); }}>Main lagi</button></>}
+      </> : <><h1 className="text-6xl text-brass"><Ikon nama="piala" /> Selesai!</h1><button className="btn mt-6" onClick={() => { setLevel(""); setScore([0, 0, 0, 0, 0, 0]); }}>Main lagi</button></>}
       <div className="mt-10 flex flex-wrap justify-center gap-3">
         {score.map((s, i) => <button key={i} className="rounded-lg bg-chart px-6 py-4 text-2xl text-sea" onClick={() => setScore(score.map((v, j) => j === i ? v + 10 : v))}>Tim {i + 1}: {s}</button>)}
       </div>

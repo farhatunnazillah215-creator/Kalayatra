@@ -5,6 +5,7 @@ import { useAuth } from "../lib/auth";
 import Kelas from "./Kelas";
 import Acara from "./Acara";
 import Avatar, { LOOKS, SKINS } from "../components/Avatar";
+import Ikon from "../components/Ikon";
 
 const JOBS = [
   { id: "explorer", name: "Explorer", task: "Menjelajah lokasi dan menemukan artefak." },
@@ -106,7 +107,7 @@ export default function Home() {
       <button className="mt-2 underline" onClick={() => { setLook(char.avatar.look ?? "pendek"); setSkin(char.avatar.skin ?? SKINS[0]); setJob(char.profession_id); setEditing(true); }}>Ubah karakter</button>
       <h2 className="mt-8 text-2xl">Peta petualangan</h2>
       <section className="mt-2 rounded border-2 border-dashed border-brass p-4">
-        <h3 className="font-title text-xl">🔒 Jalan Menuju Kemerdekaan</h3>
+        <h3 className="font-title text-xl"><Ikon nama="gembok" /> Jalan Menuju Kemerdekaan</h3>
         <p>Chapter ini terbuka setelah misinya selesai dibangun dan guru memulai event.</p>
       </section>
       <Acara />

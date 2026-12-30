@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import Avatar from "../components/Avatar";
 import Dunia from "../components/Dunia";
+import Ikon from "../components/Ikon";
 type M = { id: string; title: string; text: string; options: string[] | null; place: string; who: string; solved: boolean; score: number | null; reward: string | null };
 type Data = { me: { job: string; avatar: { look?: string; skin?: string } } | null; missions: M[]; progress: { name: string; done: number; points: number; essay: string | null }[] | null };
 
@@ -37,31 +38,31 @@ export default function Misi({ eventId, status, teacher }: { eventId: string; st
   }
   return (
     <div className="mt-4">
-      <p>⭐ {list.reduce((a, x) => a + (x.score ?? 0), 0)} poin · {list.filter(x => x.solved).length}/{list.length} lokasi</p>
+      <p><Ikon nama="bintang" className="text-brass" /> {list.reduce((a, x) => a + (x.score ?? 0), 0)} poin · {list.filter(x => x.solved).length}/{list.length} lokasi</p>
       <ol className="relative mt-3 rounded-lg bg-chart p-3 text-sea">
         {list.map((x, i) => {
           const locked = !x.solved && i !== current;
           return (
             <li key={x.id} className={`flex items-center gap-2 ${i % 2 ? "flex-row-reverse text-right" : ""}`}>
               <button disabled={locked} onClick={() => { setOpen(x.id); setMet(false); setMsg(""); setDraft(""); }} className={`my-2 w-3/5 rounded-full border-4 p-3 font-title text-lg ${x.solved ? "border-brass bg-brass/40" : locked ? "border-sea/20 opacity-50" : "animate-pulse border-seal bg-white"}`}>
-                {x.solved ? "🏅" : locked ? "🔒" : "📍"} {x.place}
+                <Ikon nama={x.solved ? "lencana" : locked ? "gembok" : "penanda"} /> {x.place}
               </button>
               {i === current && data.me && <Avatar job={data.me.job} look={data.me.avatar.look} skin={data.me.avatar.skin} size={60} />}
             </li>
           );
         })}
       </ol>
-      {current === -1 && <p className="mt-3 text-center text-2xl">🎉 Semua lokasi terbuka!</p>}
+      {current === -1 && <p className="mt-3 text-center text-2xl"><Ikon nama="piala" className="text-brass" /> Semua lokasi terbuka!</p>}
       {m && !met && !m.solved && status === "running" && <Dunia key={m.id} place={m.place} who={m.who} job={data.me?.job ?? "explorer"} look={data.me?.avatar.look} skin={data.me?.avatar.skin} onTalk={() => setMet(true)} onExit={() => setOpen(null)} />}
       {m && (met || m.solved || status !== "running") && (
         <div className="fixed inset-0 z-20 overflow-y-auto bg-sea/95 p-4">
           <div className="mx-auto max-w-xl">
-            <button className="underline" onClick={() => setOpen(null)}>← Kembali ke peta</button>
+            <button className="underline" onClick={() => setOpen(null)}><Ikon nama="kiri" /> Kembali ke peta</button>
             <h3 className="mt-3 font-title text-3xl text-brass">{m.place}</h3>
             <div className="flex justify-center"><Avatar job={m.options ? "diplomat" : "historian"} size={110} /></div>
             <p className="text-center">{m.who}</p>
-            {m.solved ? <p className="mt-3 rounded-lg bg-chart p-4 text-lg text-sea">📜 {m.reward ?? "Analisismu sudah tersimpan untuk dinilai guru."}</p> : <>
-              <p className="mt-3 rounded-lg bg-chart p-4 text-lg text-sea">🗝️ Pecahkan misi ini untuk membuka cerita. {m.text}</p>
+            {m.solved ? <p className="mt-3 rounded-lg bg-chart p-4 text-lg text-sea"><Ikon nama="naskah" /> {m.reward ?? "Analisismu sudah tersimpan untuk dinilai guru."}</p> : <>
+              <p className="mt-3 rounded-lg bg-chart p-4 text-lg text-sea"><Ikon nama="kunci" /> Pecahkan misi ini untuk membuka cerita. {m.text}</p>
               {status !== "running" ? <p className="mt-2">Misi terkunci sampai event berlangsung.</p>
                 : m.options ? m.options.map(o => <button key={o} className="mt-3 block w-full rounded border-2 border-brass p-4 text-left text-lg" onClick={() => send(o)}>{o}</button>)
                 : <><textarea className="field mt-3" rows={5} maxLength={2000} value={draft} onChange={e => setDraft(e.target.value)} /><button className="btn mt-2" disabled={!draft.trim()} onClick={() => send(draft)}>Kirim analisis</button></>}
