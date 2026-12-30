@@ -12,11 +12,10 @@ export default function Landing() {
   }
   return (
     <main className="mx-auto max-w-2xl px-6 py-16">
-      <h1 className="text-6xl text-brass">CHRONICLES</h1>
+      <h1 className="text-6xl text-brass">KALAYATRA</h1>
       <p className="mt-4 text-2xl">Jelajahi masa lalu. Ungkap kebenaran. Belajar lewat petualangan.</p>
       <p className="my-6">Bentuk tim, pilih profesimu, dan pecahkan misteri sejarah bersama teman sekelas.</p>
-      {supabase ? <button className="btn" onClick={login}>Masuk dengan Google</button>
-        : <p className="rounded border border-seal p-4">Supabase belum dikonfigurasi. Isi .env.local sesuai README.</p>}
+      {supabase ? <button className="btn" onClick={login}>Masuk dengan Google</button> : <p>Supabase belum dikonfigurasi.</p>}
       {msg && <p role="alert" className="mt-3">{msg}</p>}
     </main>
   );

@@ -1,39 +1,107 @@
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
+
+const AVATARS = ["🧭", "🦅", "🐅", "🦉", "🐘", "🌋"];
+const JOBS = [
+  { id: "explorer", name: "Explorer", task: "Menjelajah lokasi dan menemukan artefak." },
+  { id: "historian", name: "Historian", task: "Meneliti sumber dan menyusun kronologi." },
+  { id: "investigator", name: "Investigator", task: "Menghubungkan bukti dan sebab-akibat." },
+  { id: "diplomat", name: "Diplomat", task: "Memahami perspektif dan bernegosiasi." },
+  { id: "strategist", name: "Strategist", task: "Menganalisis situasi dan menyusun strategi." },
+];
+type Character = { profession_id: string; avatar: { emoji?: string } };
+
 export default function Home() {
   const { session, profile, loading, error, reload } = useAuth();
   const [name, setName] = useState("");
   const [grade, setGrade] = useState(10);
+  const [char, setChar] = useState<Character | null>(null);
+  const [fetched, setFetched] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [emoji, setEmoji] = useState(AVATARS[0]);
+  const [job, setJob] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const id = profile?.id;
+
+  useEffect(() => {
+    if (!id) return;
+    supabase!.from("characters").select("profession_id, avatar").eq("user_id", id).maybeSingle()
+      .then(({ data, error }) => {
+        if (error) setMsg(error.message);
+        setChar(data as Character | null); setFetched(true);
+      });
+  }, [id]);
+
   if (loading) return <p className="p-8">Membuka arsip…</p>;
   if (!session) return <Navigate to="/" replace />;
   const out = <button className="mt-8 underline" onClick={() => supabase!.auth.signOut()}>Keluar</button>;
   if (!profile) return <main className="p-8"><p>Profil gagal dimuat: {error}</p><button className="btn mt-4" onClick={reload}>Coba lagi</button><br />{out}</main>;
-  async function save(e: FormEvent) {
+
+  async function saveProfile(e: FormEvent) {
     e.preventDefault(); setBusy(true);
     const res = await supabase!.from("profiles").update({ display_name: name.trim(), grade }).eq("id", profile!.id);
     setBusy(false);
     if (res.error) setMsg(res.error.message); else await reload();
   }
-  const teacher = profile.role === "teacher";
-  if (!teacher && !profile.display_name) return (
+  async function saveCharacter() {
+    setBusy(true); setMsg("");
+    const next = { profession_id: job, avatar: { emoji } };
+    const res = await supabase!.from("characters").upsert({ user_id: profile!.id, ...next });
+    setBusy(false);
+    if (res.error) return setMsg(res.error.message);
+    setChar(next); setEditing(false);
+  }
+  const alert = msg && <p role="alert" className="mt-3 rounded border border-seal p-3">{msg}</p>;
+
+  if (profile.role === "teacher") return <main className="mx-auto max-w-2xl p-8"><h1 className="text-4xl text-brass">Ruang Game Master</h1><p className="mt-4">Pengelolaan kelas dan event dibangun di Phase 3–4.</p>{out}</main>;
+
+  if (!profile.display_name) return (
     <main className="mx-auto max-w-md p-8">
       <h1 className="mb-4 text-3xl">Daftarkan penjelajah</h1>
-      <form onSubmit={save} className="space-y-4">
+      <form onSubmit={saveProfile} className="space-y-4">
         <label className="block">Nama panggilan<input className="field" required minLength={2} maxLength={40} value={name} onChange={e => setName(e.target.value)} /></label>
         <label className="block">Kelas<select className="field" value={grade} onChange={e => setGrade(+e.target.value)}><option value={10}>X</option><option value={11}>XI</option><option value={12}>XII</option></select></label>
         <button className="btn" disabled={busy}>Simpan profil</button>
       </form>
-      {msg && <p role="alert">{msg}</p>}{out}
+      {alert}{out}
     </main>
   );
+
+  if (!fetched) return <p className="p-8">Membuka arsip…</p>;
+
+  if (!char || editing) return (
+    <main className="mx-auto max-w-2xl p-6">
+      <h1 className="text-4xl text-brass">Siapkan karaktermu</h1>
+      <h2 className="mt-6 text-2xl">Lambang</h2>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {AVATARS.map(a => <button key={a} aria-pressed={emoji === a} onClick={() => setEmoji(a)} className={`rounded border-2 p-3 text-3xl ${emoji === a ? "border-brass bg-brass/20" : "border-chart/30"}`}>{a}</button>)}
+      </div>
+      <h2 className="mt-6 text-2xl">Profesi</h2>
+      <div className="mt-2 grid gap-3 sm:grid-cols-2">
+        {JOBS.map(j => <button key={j.id} aria-pressed={job === j.id} onClick={() => setJob(j.id)} className={`rounded border-2 p-4 text-left ${job === j.id ? "border-brass bg-brass/20" : "border-chart/30"}`}><strong className="font-title text-xl">{j.name}</strong><br />{j.task}</button>)}
+      </div>
+      <button className="btn mt-6" disabled={!job || busy} onClick={saveCharacter}>Simpan karakter</button>
+      {alert}<br />{out}
+    </main>
+  );
+
+  const mine = JOBS.find(j => j.id === char.profession_id);
   return (
-    <main className="mx-auto max-w-2xl p-8">
-      <h1 className="text-4xl text-brass">{teacher ? "Ruang Game Master" : `Selamat datang, ${profile.display_name}`}</h1>
-      <p className="mt-4">{teacher ? "Pengelolaan kelas dan event dibangun di Phase 3–4." : "Karakter dan profesi dibangun di Phase 2."}</p>
+    <main className="mx-auto max-w-2xl p-6">
+      <h1 className="text-4xl text-brass">Selamat datang, {profile.display_name}</h1>
+      <section className="mt-6 flex items-center gap-4 rounded bg-chart p-4 text-sea">
+        <span className="text-5xl">{char.avatar.emoji}</span>
+        <div><h2 className="text-2xl">{mine?.name}</h2><p>Kelas {["X", "XI", "XII"][(profile.grade ?? 10) - 10]}. {mine?.task}</p></div>
+      </section>
+      <button className="mt-2 underline" onClick={() => { setEmoji(char.avatar.emoji ?? AVATARS[0]); setJob(char.profession_id); setEditing(true); }}>Ubah karakter</button>
+      <h2 className="mt-8 text-2xl">Peta petualangan</h2>
+      <section className="mt-2 rounded border-2 border-dashed border-brass p-4">
+        <h3 className="font-title text-xl">🔒 Jalan Menuju Kemerdekaan</h3>
+        <p>Chapter ini terbuka setelah misinya selesai dibangun dan guru memulai event.</p>
+      </section>
       {out}
     </main>
   );
