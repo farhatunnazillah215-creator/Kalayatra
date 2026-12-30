@@ -1,0 +1,354 @@
+{
+ "Muara Kaman": [
+  {
+   "q": "Prasasti Yupa berbentuk apa?",
+   "options": [
+    "Tiang batu",
+    "Lempeng emas",
+    "Gulungan kulit kayu"
+   ],
+   "answer": 0,
+   "hint": "Yupa didirikan sebagai tugu peringatan."
+  },
+  {
+   "q": "Aksara apa yang dipakai pada Yupa?",
+   "options": [
+    "Pallawa",
+    "Jawi",
+    "Latin"
+   ],
+   "answer": 0,
+   "hint": "Aksara yang berasal dari India Selatan."
+  },
+  {
+   "q": "Siapa raja yang dipuji karena sedekah sapi kepada para brahmana?",
+   "options": [
+    "Mulawarman",
+    "Purnawarman",
+    "Balaputradewa"
+   ],
+   "answer": 0,
+   "hint": "Ia putra Aswawarman."
+  }
+ ],
+ "Palembang": [
+  {
+   "q": "Bahasa apa yang dipakai Prasasti Kedukan Bukit?",
+   "options": [
+    "Melayu Kuno",
+    "Jawa Baru",
+    "Arab"
+   ],
+   "answer": 0,
+   "hint": "Cikal bakal bahasa Indonesia."
+  },
+  {
+   "q": "Mengapa Sriwijaya kuat dalam perdagangan?",
+   "options": [
+    "Menguasai jalur pelayaran di sekitar Selat Melaka",
+    "Berada jauh di pedalaman pegunungan",
+    "Menutup diri dari pedagang asing"
+   ],
+   "answer": 0,
+   "hint": "Pikirkan laut dan kapal."
+  },
+  {
+   "q": "Pendeta Tiongkok yang pernah belajar di Sriwijaya adalah…",
+   "options": [
+    "I-Tsing",
+    "Marco Polo",
+    "Ibnu Battuta"
+   ],
+   "answer": 0,
+   "hint": "Ia singgah sebelum berangkat ke India."
+  }
+ ],
+ "Samudera Pasai": [
+  {
+   "q": "Samudera Pasai berada di wilayah mana?",
+   "options": [
+    "Pesisir utara Aceh",
+    "Pesisir selatan Jawa",
+    "Pedalaman Kalimantan"
+   ],
+   "answer": 0,
+   "hint": "Dekat Selat Melaka."
+  },
+  {
+   "q": "Penjelajah Maroko yang singgah di Pasai pada abad ke-14 adalah…",
+   "options": [
+    "Ibnu Battuta",
+    "I-Tsing",
+    "Tome Pires"
+   ],
+   "answer": 0,
+   "hint": "Ia terkenal dengan catatan perjalanannya, Rihlah."
+  },
+  {
+   "q": "Mata uang emas yang dikenal dari Pasai disebut…",
+   "options": [
+    "Dirham",
+    "Gulden",
+    "Rupiah"
+   ],
+   "answer": 0,
+   "hint": "Namanya berasal dari tradisi Arab."
+  }
+ ],
+ "Ruang Arsip": [
+  {
+   "q": "Manakah yang termasuk sumber primer?",
+   "options": [
+    "Prasasti yang dibuat pada masa peristiwa",
+    "Buku pelajaran masa kini",
+    "Ringkasan di blog"
+   ],
+   "answer": 0,
+   "hint": "Dibuat pada zaman yang diteliti."
+  },
+  {
+   "q": "Menguji keaslian sebuah dokumen disebut…",
+   "options": [
+    "Kritik ekstern",
+    "Historiografi",
+    "Periodisasi"
+   ],
+   "answer": 0,
+   "hint": "Yang diperiksa bahan dan bentuk luarnya."
+  },
+  {
+   "q": "Jika dua sumber bertentangan, sejarawan sebaiknya…",
+   "options": [
+    "Membandingkannya dengan bukti lain",
+    "Memilih yang paling menarik",
+    "Membuang keduanya"
+   ],
+   "answer": 0,
+   "hint": "Cari penguat."
+  }
+ ],
+ "Jakarta": [
+  {
+   "q": "Kota Jepang yang dijatuhi bom atom pertama adalah…",
+   "options": [
+    "Hiroshima",
+    "Tokyo",
+    "Osaka"
+   ],
+   "answer": 0,
+   "hint": "Terjadi 6 Agustus 1945."
+  },
+  {
+   "q": "Bagaimana Sutan Sjahrir mengikuti kabar perang?",
+   "options": [
+    "Mendengarkan siaran radio luar negeri",
+    "Membaca pesan di prasasti",
+    "Menonton televisi"
+   ],
+   "answer": 0,
+   "hint": "Siaran itu diawasi ketat oleh Jepang."
+  },
+  {
+   "q": "Kabar menyerahnya Jepang mendorong golongan muda untuk…",
+   "options": [
+    "Mendesak proklamasi segera",
+    "Menunda kemerdekaan",
+    "Mengundang Belanda kembali"
+   ],
+   "answer": 0,
+   "hint": "Mereka melihat peluang."
+  }
+ ],
+ "Rengasdengklok": [
+  {
+   "q": "Rengasdengklok termasuk wilayah…",
+   "options": [
+    "Karawang",
+    "Bogor",
+    "Cirebon"
+   ],
+   "answer": 0,
+   "hint": "Di timur Jakarta."
+  },
+  {
+   "q": "Kapan Soekarno dan Hatta dibawa ke sana?",
+   "options": [
+    "16 Agustus 1945 dini hari",
+    "17 Agustus 1945 siang",
+    "18 Agustus 1945 malam"
+   ],
+   "answer": 0,
+   "hint": "Sehari sebelum Proklamasi."
+  },
+  {
+   "q": "Siapa yang menjemput keduanya kembali ke Jakarta?",
+   "options": [
+    "Ahmad Soebardjo",
+    "Sutan Sjahrir",
+    "Laksamana Maeda"
+   ],
+   "answer": 0,
+   "hint": "Ia memberi jaminan proklamasi segera."
+  }
+ ],
+ "Rumah Maeda": [
+  {
+   "q": "Siapa yang menulis konsep naskah Proklamasi?",
+   "options": [
+    "Soekarno",
+    "Sayuti Melik",
+    "Fatmawati"
+   ],
+   "answer": 0,
+   "hint": "Ia kemudian ikut menandatanganinya."
+  },
+  {
+   "q": "Siapa yang mengetik naskah itu?",
+   "options": [
+    "Sayuti Melik",
+    "Wikana",
+    "Latief Hendraningrat"
+   ],
+   "answer": 0,
+   "hint": "Ia tokoh golongan muda."
+  },
+  {
+   "q": "Usul agar Soekarno dan Hatta menandatangani atas nama bangsa datang dari…",
+   "options": [
+    "Sukarni",
+    "Nishimura",
+    "Djiaw Kie Siong"
+   ],
+   "answer": 0,
+   "hint": "Tokoh pemuda yang ikut ke Rengasdengklok."
+  }
+ ],
+ "Pegangsaan Timur 56": [
+  {
+   "q": "Proklamasi dibacakan sekitar pukul…",
+   "options": [
+    "10.00",
+    "04.00",
+    "17.00"
+   ],
+   "answer": 0,
+   "hint": "Pagi hari."
+  },
+  {
+   "q": "Siapa yang menjahit bendera Merah Putih?",
+   "options": [
+    "Fatmawati",
+    "S.K. Trimurti",
+    "Maria Ulfah"
+   ],
+   "answer": 0,
+   "hint": "Istri Soekarno."
+  },
+  {
+   "q": "Pengibar bendera saat itu adalah…",
+   "options": [
+    "Latief Hendraningrat dan S. Suhud",
+    "Wikana dan Sukarni",
+    "Hatta dan Soebardjo"
+   ],
+   "answer": 0,
+   "hint": "Salah satunya perwira PETA."
+  }
+ ],
+ "Istana 1959": [
+  {
+   "q": "Dekrit Presiden dikeluarkan pada…",
+   "options": [
+    "5 Juli 1959",
+    "11 Maret 1966",
+    "17 Agustus 1950"
+   ],
+   "answer": 0,
+   "hint": "Pertengahan tahun 1959."
+  },
+  {
+   "q": "Lembaga yang dibubarkan lewat dekrit adalah…",
+   "options": [
+    "Konstituante",
+    "Mahkamah Agung",
+    "BPUPKI"
+   ],
+   "answer": 0,
+   "hint": "Tugasnya menyusun UUD baru."
+  },
+  {
+   "q": "UUD yang diberlakukan kembali adalah…",
+   "options": [
+    "UUD 1945",
+    "UUDS 1950",
+    "Konstitusi RIS"
+   ],
+   "answer": 0,
+   "hint": "Yang disahkan 18 Agustus."
+  }
+ ],
+ "Jakarta 1966": [
+  {
+   "q": "Supersemar bertanggal…",
+   "options": [
+    "11 Maret 1966",
+    "5 Juli 1959",
+    "21 Mei 1998"
+   ],
+   "answer": 0,
+   "hint": "Singkatannya memuat nama bulan."
+  },
+  {
+   "q": "Supersemar ditujukan kepada…",
+   "options": [
+    "Soeharto",
+    "B.J. Habibie",
+    "Mohammad Hatta"
+   ],
+   "answer": 0,
+   "hint": "Saat itu Menteri/Panglima Angkatan Darat."
+  },
+  {
+   "q": "Salah satu isi Tritura adalah…",
+   "options": [
+    "Turunkan harga",
+    "Bentuk negara serikat",
+    "Tambah masa jabatan presiden"
+   ],
+   "answer": 0,
+   "hint": "Menyangkut ekonomi rakyat."
+  }
+ ],
+ "Senayan 1998": [
+  {
+   "q": "Soeharto menyatakan berhenti pada…",
+   "options": [
+    "21 Mei 1998",
+    "17 Agustus 1998",
+    "11 Maret 1998"
+   ],
+   "answer": 0,
+   "hint": "Bulan kelima."
+  },
+  {
+   "q": "Siapa yang menggantikannya sebagai presiden?",
+   "options": [
+    "B.J. Habibie",
+    "Megawati",
+    "Abdurrahman Wahid"
+   ],
+   "answer": 0,
+   "hint": "Saat itu wakil presiden."
+  },
+  {
+   "q": "Gedung yang diduduki mahasiswa di Senayan adalah…",
+   "options": [
+    "Gedung DPR/MPR",
+    "Istana Bogor",
+    "Gedung Merdeka"
+   ],
+   "answer": 0,
+   "hint": "Tempat wakil rakyat bersidang."
+  }
+ ]
+}

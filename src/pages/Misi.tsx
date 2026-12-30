@@ -3,6 +3,10 @@ import { supabase } from "../lib/supabase";
 import Avatar from "../components/Avatar";
 import Dunia from "../components/Dunia";
 import Ikon from "../components/Ikon";
+import { tokohUrl } from "../components/tokoh";
+import { bunyi } from "../lib/suara";
+// wajah asli tokoh kerajaan tidak diketahui; ditampilkan setelah misi agar tidak membocorkan jawaban
+const HADIAH: Record<string, string> = { "Muara Kaman": "Raja Mulawarman", "Palembang": "Dapunta Hyang", "Samudera Pasai": "Sultan Malik al-Saleh" };
 type M = { id: string; title: string; text: string; options: string[] | null; place: string; who: string; solved: boolean; score: number | null; reward: string | null };
 type Data = { me: { job: string; avatar: { look?: string; skin?: string } } | null; missions: M[]; progress: { name: string; done: number; points: number; essay: string | null }[] | null };
 
@@ -34,6 +38,7 @@ export default function Misi({ eventId, status, teacher }: { eventId: string; st
   async function send(answer: string) {
     const r = await supabase!.rpc("submit_answer", { p_event: eventId, p_mission: m!.id, p_answer: answer });
     setMsg(r.error ? r.error.message : r.data ? "" : "Belum tepat. Amati lagi, lalu coba sekali lagi!");
+    if (!r.error) bunyi(r.data ? "menang" : "salah");
     await load();
   }
   return (
@@ -59,8 +64,10 @@ export default function Misi({ eventId, status, teacher }: { eventId: string; st
           <div className="mx-auto max-w-xl">
             <button className="underline" onClick={() => setOpen(null)}><Ikon nama="kiri" /> Kembali ke peta</button>
             <h3 className="mt-3 font-title text-3xl text-brass">{m.place}</h3>
-            <div className="flex justify-center"><Avatar job={m.options ? "diplomat" : "historian"} size={110} /></div>
-            <p className="text-center">{m.who}</p>
+            {(() => { const nama = (m.solved && HADIAH[m.place]) || m.who; return <>
+              <img className="mx-auto h-44" src={tokohUrl(nama)} alt={`Ilustrasi ${nama}`} />
+              <p className="text-center font-title text-xl">{nama}</p><p className="text-center text-sm opacity-70">Ilustrasi rekaan</p>
+            </>; })()}
             {m.solved ? <p className="mt-3 rounded-lg bg-chart p-4 text-lg text-sea"><Ikon nama="naskah" /> {m.reward ?? "Analisismu sudah tersimpan untuk dinilai guru."}</p> : <>
               <p className="mt-3 rounded-lg bg-chart p-4 text-lg text-sea"><Ikon nama="kunci" /> Pecahkan misi ini untuk membuka cerita. {m.text}</p>
               {status !== "running" ? <p className="mt-2">Misi terkunci sampai event berlangsung.</p>

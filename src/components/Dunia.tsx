@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import Ikon, { NamaIkon } from "./Ikon";
+import { tokohUrl } from "./tokoh";
+import { bunyi } from "../lib/suara";
+import BANK from "../content/tantangan3d.json";
 type Props = { place: string; who: string; job: string; look?: string; skin?: string; onTalk: () => void; onExit: () => void };
 
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -18,6 +21,30 @@ export default function Dunia({ place, who, onTalk, onExit }: Props) {
   const [got, setGot] = useState(0);
   const [close, setClose] = useState(false);
   const [fail, setFail] = useState(false);
+  const [hearts, setHearts] = useState(3);
+  const [quiz, setQuiz] = useState<number | null>(null);
+  const [order, setOrder] = useState([0, 1, 2]);
+  const [info, setInfo] = useState("");
+  const [run, setRun] = useState(0);
+  const game = useRef({ paused: false, hearts: 3, solve: (_i: number) => {}, home: () => {} });
+  const soal = (BANK as Record<string, { q: string; options: string[]; answer: number; hint: string }[]>)[place] ?? BANK["Ruang Arsip"];
+  const hurt = (text: string) => {
+    const g = game.current;
+    g.hearts--; setHearts(g.hearts); g.home();
+    bunyi(g.hearts ? "salah" : "kena");
+    setInfo(text);
+    if (!g.hearts) g.paused = true;
+  };
+  const hurtRef = useRef(hurt);
+  hurtRef.current = hurt;
+  const answer = (i: number) => {
+    const q = soal[quiz!];
+    game.current.paused = false;
+    if (i === q.answer) { game.current.solve(quiz!); bunyi("benar"); setInfo("Benar. Naskah berhasil dibuka."); }
+    else hurt(`Belum tepat. Petunjuk: ${q.hint}`);
+    setQuiz(null);
+  };
+  const restart = () => { game.current.hearts = 3; game.current.paused = false; setHearts(3); setGot(0); setClose(false); setInfo(""); setRun(run + 1); };
 
   useEffect(() => {
     const el = host.current!;
@@ -81,12 +108,10 @@ export default function Dunia({ place, who, onTalk, onExit }: Props) {
 
     // tokoh
     const npc = new THREE.Group(); npc.position.set(0, 0, indoor ? -8 : -18); scene.add(npc);
-    for (const s of [-.18, .18]) add(cyl(.13, .12, .9), "#3a332d", s, .45, 0, npc);
-    add(cyl(.3, .42, .95), "#e8e0cc", 0, 1.35, 0, npc);
-    for (const s of [-.45, .45]) add(cyl(.09, .09, .85), "#e8e0cc", s, 1.35, 0, npc).rotation.z = s * .4;
-    add(new THREE.SphereGeometry(.28, 16, 12), "#c98e62", 0, 2.1, 0, npc);
-    add(cyl(.24, .28, .26), "#1d1a18", 0, 2.36, 0, npc);
-    for (const s of [-.1, .1]) add(new THREE.SphereGeometry(.035, 8, 8), "#111111", s, 2.13, .26, npc);
+    const tex = new THREE.TextureLoader().load(tokohUrl(who));
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+    sprite.scale.set(2.4, 3.36, 1); sprite.position.y = 1.65; npc.add(sprite);
 
     // petunjuk: gulungan naskah bercahaya
     const clues = (indoor ? [[-7, 5], [7, 1], [-6, -6]] : [[-6, 8], [7, -2], [-5, -11]]).map(([x, z]) => {
@@ -96,8 +121,16 @@ export default function Dunia({ place, who, onTalk, onExit }: Props) {
       return g;
     });
 
-    cam.position.set(0, 1.7, indoor ? 8 : 16);
-    let yaw = 0, pitch = 0, drag: [number, number] | null = null, raf = 0, last = performance.now(), count = 0, was = false;
+    // rintangan: Kabut Lupa bergerak menyapu jalan di depan tiap naskah
+    const fogs = clues.map((c, i) => {
+      const m = add(new THREE.IcosahedronGeometry(.8, 1), new THREE.MeshStandardMaterial({ color: "#3b2a55", emissive: "#5a2f7a", transparent: true, opacity: .85, flatShading: true }), c.position.x, 1.2, c.position.z + 2.2);
+      return { m, x: c.position.x, speed: 1.1 + i * .35 };
+    });
+    const home = () => cam.position.set(0, 1.7, indoor ? 8 : 16);
+    game.current.home = () => { home(); keys.current.clear(); };
+    game.current.solve = i => { clues[i].visible = false; fogs[i].m.visible = false; setGot(++count); };
+    home();
+    let yaw = 0, pitch = 0, drag: [number, number] | null = null, raf = 0, last = performance.now(), count = 0, was = false, clock = 0;
     const down = (e: PointerEvent) => { drag = [e.clientX, e.clientY]; };
     const move = (e: PointerEvent) => {
       if (!drag) return;
@@ -116,6 +149,9 @@ export default function Dunia({ place, who, onTalk, onExit }: Props) {
 
     const frame = (now: number) => {
       const dt = Math.min(.05, (now - last) / 1000); last = now;
+      const g = game.current;
+      if (g.paused) { keys.current.clear(); r.render(scene, cam); raf = requestAnimationFrame(frame); return; }
+      clock += dt;
       const k = keys.current, on = (...n: string[]) => n.some(x => k.has(x)) ? 1 : 0;
       yaw += (on("arrowleft", "q") - on("arrowright", "e")) * 2 * dt;
       const f = on("w", "arrowup") - on("s", "arrowdown"), s = on("d") - on("a"), v = (on("shift") ? 8 : 5) * dt;
@@ -124,9 +160,16 @@ export default function Dunia({ place, who, onTalk, onExit }: Props) {
       p.z = Math.max(-limit, Math.min(limit, p.z + (-Math.cos(yaw) * f - Math.sin(yaw) * s) * v));
       p.y = 1.7 + (f || s ? Math.sin(now / 110) * .06 : 0);
       cam.rotation.set(pitch, yaw, 0);
-      clues.forEach(c => {
+      clues.forEach((c, i) => {
         c.rotation.y = now / 700;
-        if (c.visible && Math.hypot(p.x - c.position.x, p.z - c.position.z) < 1.8) { c.visible = false; setGot(++count); }
+        if (c.visible && !g.paused && Math.hypot(p.x - c.position.x, p.z - c.position.z) < 1.8) {
+          g.paused = true; keys.current.clear(); setInfo(""); setOrder([0, 1, 2].sort(() => Math.random() - .5)); setQuiz(i);
+        }
+      });
+      fogs.forEach(f => {
+        f.m.position.x = f.x + Math.sin(clock * f.speed) * 6;
+        f.m.rotation.y = clock;
+        if (f.m.visible && !g.paused && Math.hypot(p.x - f.m.position.x, p.z - f.m.position.z) < 1.1) hurtRef.current("Kamu tersentuh Kabut Lupa dan kembali ke titik awal.");
       });
       npc.rotation.y = Math.atan2(p.x - npc.position.x, p.z - npc.position.z);
       const isNear = Math.hypot(p.x - npc.position.x, p.z - npc.position.z) < 4;
@@ -141,7 +184,7 @@ export default function Dunia({ place, who, onTalk, onExit }: Props) {
       removeEventListener("keydown", kd); removeEventListener("keyup", ku); removeEventListener("resize", size);
       r.dispose(); r.forceContextLoss(); r.domElement.remove();
     };
-  }, [place]);
+  }, [place, who, run]);
 
   const hold = (key: string, nama: NamaIkon, label: string) => (
     <button aria-label={label} className="flex h-14 w-14 items-center justify-center touch-none select-none rounded-full bg-chart/80 text-2xl text-sea" onPointerDown={() => keys.current.add(key)} onPointerUp={() => keys.current.delete(key)} onPointerLeave={() => keys.current.delete(key)}><Ikon nama={nama} /></button>
@@ -152,15 +195,26 @@ export default function Dunia({ place, who, onTalk, onExit }: Props) {
       <div className="absolute inset-x-0 top-0 flex justify-between gap-2 bg-black/50 p-3">
         <button className="underline" onClick={onExit}><Ikon nama="kiri" /> Peta</button>
         <strong className="font-title text-2xl text-brass">{place}</strong>
-        <span><Ikon nama="naskah" /> {got}/3</span>
+        <span>Nyawa {hearts}/3 · <Ikon nama="naskah" /> {got}/3</span>
       </div>
       {fail && <p className="absolute inset-x-4 top-20">Perangkat ini tidak mendukung tampilan 3D.</p>}
+      {info && <p role="status" className="absolute inset-x-4 top-16 mx-auto max-w-lg rounded bg-black/75 p-3 text-center">{info}</p>}
+      {quiz !== null && <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/60 p-4">
+        <div role="dialog" aria-modal="true" className="w-full max-w-lg rounded-lg border-4 border-brass bg-chart p-5 text-sea">
+          <p className="font-title text-2xl">Segel naskah</p><p className="mt-2 text-lg font-semibold">{soal[quiz].q}</p>
+          {order.map(i => <button key={i} className="mt-3 block w-full rounded border-2 border-sea/30 p-3 text-left hover:border-seal" onClick={() => answer(i)}>{soal[quiz].options[i]}</button>)}
+        </div>
+      </div>}
+      {hearts === 0 && <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/80 p-4 text-center">
+        <p className="font-title text-4xl text-brass">Ingatan waktu memudar</p><p className="mt-2">Nyawamu habis. Ulangi ekspedisi ini.</p>
+        <button className="btn mt-4" onClick={restart}>Coba lagi</button>
+      </div>}
       <div className="absolute bottom-4 left-4 grid grid-cols-3 gap-1">
         <span />{hold("w", "atas", "Maju")}<span />{hold("a", "kiri", "Kiri")}{hold("s", "bawah", "Mundur")}{hold("d", "kanan", "Kanan")}
       </div>
       <div className="absolute bottom-4 right-4 max-w-[45%] text-right">
         {close && got === 3 ? <button className="btn text-xl" onClick={onTalk}><Ikon nama="dialog" /> Bicara dengan {who}</button>
-          : <p className="rounded bg-black/60 p-3">{got < 3 ? "Cari 3 gulungan naskah bercahaya. WASD untuk berjalan, seret layar untuk menoleh." : `Temui ${who} di ujung depan!`}</p>}
+          : <p className="rounded bg-black/60 p-3">{got < 3 ? "Buka 3 naskah dengan menjawab teka-tekinya. Hindari Kabut Lupa. WASD untuk berjalan, seret layar untuk menoleh." : `Temui ${who} di ujung depan!`}</p>}
       </div>
     </div>
   );

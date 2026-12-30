@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { FormEvent, useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
@@ -106,10 +107,14 @@ export default function Home() {
       </section>
       <button className="mt-2 underline" onClick={() => { setLook(char.avatar.look ?? "pendek"); setSkin(char.avatar.skin ?? SKINS[0]); setJob(char.profession_id); setEditing(true); }}>Ubah karakter</button>
       <h2 className="mt-8 text-2xl">Peta petualangan</h2>
-      <section className="mt-2 rounded border-2 border-dashed border-brass p-4">
+      {profile.grade === 11 ? <section className="mt-2 rounded border-2 border-brass p-4">
+        <h3 className="font-title text-xl">Level 1: Misteri Agustus 1945</h3>
+        <p>Jelajahi peta, temui para pemandu, dan buka arsip Proklamasi.</p>
+        <Link to="/petualangan" className="btn mt-3 inline-block">Masuk ke petualangan</Link>
+      </section> : <section className="mt-2 rounded border-2 border-dashed border-brass p-4">
         <h3 className="font-title text-xl"><Ikon nama="gembok" /> Jalan Menuju Kemerdekaan</h3>
         <p>Chapter ini terbuka setelah misinya selesai dibangun dan guru memulai event.</p>
-      </section>
+      </section>}
       <Acara />
       <Kelas userId={profile.id} />
       {out}

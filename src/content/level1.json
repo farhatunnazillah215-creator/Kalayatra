@@ -1,0 +1,69 @@
+{
+ "id": "misteri-agustus-1945", "version": 1,
+ "title": "Misteri Agustus 1945", "grade": "XI",
+ "note": "Kamu penjelajah waktu. Semua pemandu dan dialog adalah rekaan untuk pembelajaran, bukan kutipan tokoh sejarah. Peta digambar ringkas, jaraknya tidak sesuai skala.",
+ "world": { "width": 1600, "height": 1000, "start": { "x": 800, "y": 560 } },
+ "places": [
+  { "name": "Pegangsaan Timur 56, Jakarta", "x": 800, "y": 250, "color": "#b7694a" },
+  { "name": "Rengasdengklok, Karawang", "x": 1330, "y": 270, "color": "#8b7a4b" },
+  { "name": "Rumah Laksamana Maeda", "x": 270, "y": 290, "color": "#6d7f8c" },
+  { "name": "Balai Arsip Waktu", "x": 300, "y": 780, "color": "#7a5f8a" }
+ ],
+ "npcs": [
+  { "id": "sari", "name": "Sari, penjaga arsip", "x": 390, "y": 870, "color": "#7a4f8a", "idle": "Arsip yang sudah terbuka bisa kamu baca kapan saja lewat tombol Arsip." },
+  { "id": "raka", "name": "Raka, pemuda pengantar kabar", "x": 720, "y": 390, "color": "#a94436", "idle": "Jakarta sedang tegang. Kabar kekalahan Jepang sudah beredar di kalangan pemuda." },
+  { "id": "wira", "name": "Wira, warga Karawang", "x": 1250, "y": 420, "color": "#3f7a52", "idle": "Daerah ini jauh dari keramaian Jakarta." },
+  { "id": "dimas", "name": "Dimas, pencatat malam", "x": 370, "y": 420, "color": "#33588a", "idle": "Ruang makan di rumah ini menyimpan cerita panjang." }
+ ],
+ "items": [
+  { "id": "petunjuk-waktu", "name": "Catatan waktu", "x": 960, "y": 640, "text": "16 Agustus 1945, sekitar pukul 04.00: Soekarno dan Hatta dibawa golongan muda keluar Jakarta." },
+  { "id": "petunjuk-arah", "name": "Sobekan peta", "x": 1180, "y": 610, "text": "Tujuannya sebuah kota kecil di Karawang, di sebelah timur Jakarta." },
+  { "id": "petunjuk-rumah", "name": "Catatan rumah", "x": 1450, "y": 450, "text": "Keduanya sempat singgah di rumah seorang warga bernama Djiaw Kie Siong." },
+  { "id": "dok-konsep", "name": "Lembar konsep", "x": 170, "y": 440, "text": "Konsep naskah ditulis tangan oleh Soekarno di rumah Laksamana Maeda, dengan sumbangan pikiran Hatta dan Ahmad Soebardjo." },
+  { "id": "dok-ketik", "name": "Pita mesin tik", "x": 120, "y": 640, "text": "Konsep yang sudah disetujui diketik oleh Sayuti Melik." },
+  { "id": "dok-tanda", "name": "Catatan rapat", "x": 520, "y": 300, "text": "Sukarni mengusulkan agar Soekarno dan Hatta menandatangani naskah atas nama bangsa Indonesia." }
+ ],
+ "missions": [
+  { "id": "m1", "title": "Jejak Rengasdengklok", "xp": 100, "requires": [], "steps": [
+    { "type": "talk", "at": "raka", "goal": "Temui Raka di dekat Pegangsaan Timur", "lines": ["Kamu penjelajah waktu itu? Semalam Bung Karno dan Bung Hatta tidak berada di tempat biasanya.", "Golongan muda ingin proklamasi segera dilakukan tanpa menunggu keputusan yang berkaitan dengan Jepang.", "Kumpulkan tiga petunjuk di arah timur untuk mencari tahu ke mana mereka dibawa."] },
+    { "type": "collect", "goal": "Kumpulkan 3 petunjuk ke arah Karawang", "items": ["petunjuk-waktu", "petunjuk-arah", "petunjuk-rumah"] },
+    { "type": "choice", "at": "wira", "goal": "Laporkan temuanmu kepada Wira", "questions": [
+      { "q": "Berdasarkan petunjuk, ke mana Soekarno dan Hatta dibawa?", "options": ["Rengasdengklok", "Bogor", "Linggarjati"], "answer": 0, "hint": "Kota kecil di Karawang." },
+      { "q": "Apa tujuan utama golongan muda?", "options": ["Menjauhkan keduanya dari pengaruh Jepang dan mendesak proklamasi", "Mengadakan perundingan dengan Belanda", "Membubarkan badan persiapan kemerdekaan dengan pemungutan suara"], "answer": 0, "hint": "Ingat apa yang dikatakan Raka." }
+    ] }
+  ] },
+  { "id": "m2", "title": "Rahasia Para Tokoh", "xp": 100, "requires": ["m1"], "steps": [
+    { "type": "talk", "at": "wira", "goal": "Dengarkan cerita Wira", "lines": ["Dari golongan muda, nama yang sering disebut adalah Sukarni, Wikana, dan Chaerul Saleh.", "Chaerul Saleh memimpin rapat pemuda pada 15 Agustus. Wikana menyampaikan desakan mereka kepada Soekarno malam itu.", "Sukarni ikut membawa Soekarno dan Hatta ke Rengasdengklok."] },
+    { "type": "talk", "at": "raka", "goal": "Tanyakan kelanjutannya kepada Raka", "lines": ["Di Jakarta, Ahmad Soebardjo berunding dengan golongan muda.", "Ia menjemput Soekarno dan Hatta, dengan jaminan bahwa proklamasi diumumkan paling lambat 17 Agustus siang."] },
+    { "type": "match", "at": "sari", "goal": "Cocokkan tokoh dan perannya bersama Sari", "pairs": [["Chaerul Saleh", "Memimpin rapat pemuda 15 Agustus"], ["Wikana", "Menyampaikan desakan pemuda kepada Soekarno"], ["Sukarni", "Ikut membawa Soekarno dan Hatta ke Rengasdengklok"], ["Ahmad Soebardjo", "Menjemput dengan jaminan proklamasi segera"]] }
+  ] },
+  { "id": "m3", "title": "Ruang Perumusan", "xp": 120, "requires": ["m2"], "steps": [
+    { "type": "talk", "at": "dimas", "goal": "Temui Dimas di rumah Maeda", "lines": ["Rombongan dari Rengasdengklok tiba di Jakarta pada malam 16 Agustus.", "Naskah dirumuskan di rumah Laksamana Maeda hingga dini hari. Temukan tiga dokumen di sekitar sini."] },
+    { "type": "collect", "goal": "Cari 3 dokumen perumusan", "items": ["dok-konsep", "dok-ketik", "dok-tanda"] },
+    { "type": "order", "at": "dimas", "goal": "Susun kronologi bersama Dimas", "items": ["Golongan muda mendesak Soekarno pada malam 15 Agustus", "Soekarno dan Hatta dibawa ke Rengasdengklok", "Ahmad Soebardjo menjemput ke Rengasdengklok", "Konsep naskah dirumuskan di rumah Maeda", "Sayuti Melik mengetik naskah"] }
+  ] },
+  { "id": "final", "title": "Detik-Detik Proklamasi", "xp": 200, "requires": ["m1", "m2", "m3"], "achievement": "Saksi Proklamasi", "steps": [
+    { "type": "choice", "at": "raka", "goal": "Buktikan pengetahuanmu kepada Raka", "questions": [
+      { "q": "Di mana Proklamasi dibacakan?", "options": ["Jalan Pegangsaan Timur 56", "Lapangan Ikada", "Rumah Laksamana Maeda"], "answer": 0, "hint": "Rumah kediaman Soekarno." },
+      { "q": "Kapan Proklamasi dibacakan?", "options": ["17 Agustus 1945, sekitar pukul 10.00", "16 Agustus 1945, sekitar pukul 04.00", "18 Agustus 1945, sekitar pukul 10.00"], "answer": 0, "hint": "Pagi hari setelah perumusan." },
+      { "q": "Siapa yang menjahit bendera Merah Putih yang dikibarkan?", "options": ["Fatmawati", "S.K. Trimurti", "Maria Ulfah"], "answer": 0, "hint": "Istri Soekarno." },
+      { "q": "Siapa yang mengibarkan bendera pada upacara itu?", "options": ["Latief Hendraningrat dan S. Suhud", "Sukarni dan Wikana", "Sayuti Melik dan B.M. Diah"], "answer": 0, "hint": "Salah satunya seorang perwira PETA." }
+    ] }
+  ] }
+ ],
+ "archives": [
+  { "id": "a1", "title": "Arsip 01: Peristiwa Rengasdengklok", "requires": ["m1"],
+    "text": ["Setelah tersiar kabar Jepang menyerah, golongan muda dan golongan tua berbeda pendapat tentang waktu dan cara memproklamasikan kemerdekaan.", "Pada 16 Agustus 1945 dini hari, golongan muda membawa Soekarno dan Hatta ke Rengasdengklok, Karawang, agar jauh dari pengaruh Jepang dan segera menyatakan kemerdekaan."],
+    "figures": ["Soekarno", "Mohammad Hatta", "Sukarni", "Djiaw Kie Siong (pemilik rumah singgah)"],
+    "timeline": [["15 Agustus, malam", "Golongan muda mendesak Soekarno"], ["16 Agustus, sekitar 04.00", "Keberangkatan ke Rengasdengklok"]] },
+  { "id": "a2", "title": "Arsip 02: Tokoh dan Perannya", "requires": ["m2"],
+    "text": ["Golongan muda mendorong proklamasi segera. Golongan tua lebih berhati-hati terhadap risiko pertumpahan darah.", "Ahmad Soebardjo menjadi penengah dan menjemput Soekarno dan Hatta kembali ke Jakarta."],
+    "figures": ["Chaerul Saleh: memimpin rapat pemuda", "Wikana: penyampai desakan pemuda", "Sukarni: tokoh pemuda di Rengasdengklok", "Ahmad Soebardjo: penjemput dan penjamin"],
+    "timeline": [["16 Agustus, sore", "Soebardjo tiba di Rengasdengklok"], ["16 Agustus, malam", "Rombongan kembali ke Jakarta"]] },
+  { "id": "a3", "title": "Arsip 03: Perumusan Naskah Proklamasi", "requires": ["m3"],
+    "text": ["Naskah dirumuskan di ruang makan rumah Laksamana Tadashi Maeda, kini Museum Perumusan Naskah Proklamasi di Jalan Imam Bonjol.", "Soekarno menulis konsepnya, Hatta dan Ahmad Soebardjo menyumbang pikiran, lalu Sayuti Melik mengetiknya dengan beberapa perubahan ejaan dan kata."],
+    "figures": ["Soekarno", "Mohammad Hatta", "Ahmad Soebardjo", "Sayuti Melik", "Sukarni"],
+    "timeline": [["17 Agustus, dini hari", "Perumusan dan persetujuan naskah"], ["17 Agustus, sekitar 10.00", "Pembacaan di Pegangsaan Timur 56"]] }
+ ],
+ "sources": [["Kementerian Sekretariat Negara: Detik-Detik Proklamasi", "https://www.setneg.go.id/baca/index/membuka_catatan_sejarah_detik_detik_proklamasi_17_agustus_1945/1000"]]
+}
