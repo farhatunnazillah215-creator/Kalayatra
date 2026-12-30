@@ -60,6 +60,7 @@ export default function Kelas({ teacher, userId }: { teacher?: boolean; userId: 
                 <div key={t.id} className="mt-3 rounded bg-chart p-3 text-sea">
                   <strong>{t.name}</strong> ({members.length}/{c.team_size})
                   <ul>{members.map(s => <li key={s.id}>{who(s)}</li>)}</ul>
+                  {teacher && <button className="underline text-seal" onClick={() => { if (window.confirm(`Hapus tim ${t.name}?`)) run("delete_team", { p_team: t.id }); }}>Hapus tim</button>}
                   {!teacher && !myTeam && members.length < c.team_size && <button className="underline" onClick={() => run("join_team", { p_team: t.id })}>Gabung tim ini</button>}
                   {!teacher && myTeam === t.id && <button className="underline" onClick={() => run("leave_team")}>Keluar dari tim</button>}
                 </div>

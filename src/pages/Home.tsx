@@ -3,6 +3,7 @@ import { Navigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
 import Kelas from "./Kelas";
+import Acara from "./Acara";
 import Avatar, { LOOKS, SKINS } from "../components/Avatar";
 
 const JOBS = [
@@ -58,7 +59,7 @@ export default function Home() {
   }
   const alert = msg && <p role="alert" className="mt-3 rounded border border-seal p-3">{msg}</p>;
 
-  if (profile.role === "teacher") return <main className="mx-auto max-w-2xl p-8"><h1 className="text-4xl text-brass">Ruang Game Master</h1><Kelas teacher userId={profile.id} />{out}</main>;
+  if (profile.role === "teacher") return <main className="mx-auto max-w-2xl p-8"><h1 className="text-4xl text-brass">Ruang Game Master</h1><Acara teacher /><Kelas teacher userId={profile.id} />{out}</main>;
 
   if (!profile.display_name) return (
     <main className="mx-auto max-w-md p-8">
@@ -108,6 +109,7 @@ export default function Home() {
         <h3 className="font-title text-xl">🔒 Jalan Menuju Kemerdekaan</h3>
         <p>Chapter ini terbuka setelah misinya selesai dibangun dan guru memulai event.</p>
       </section>
+      <Acara />
       <Kelas userId={profile.id} />
       {out}
     </main>
