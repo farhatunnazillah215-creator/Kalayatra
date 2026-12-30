@@ -2,8 +2,8 @@ import { FormEvent, useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
+import Avatar, { LOOKS, SKINS } from "../components/Avatar";
 
-const AVATARS = ["🧭", "🦅", "🐅", "🦉", "🐘", "🌋"];
 const JOBS = [
   { id: "explorer", name: "Explorer", task: "Menjelajah lokasi dan menemukan artefak." },
   { id: "historian", name: "Historian", task: "Meneliti sumber dan menyusun kronologi." },
@@ -11,7 +11,7 @@ const JOBS = [
   { id: "diplomat", name: "Diplomat", task: "Memahami perspektif dan bernegosiasi." },
   { id: "strategist", name: "Strategist", task: "Menganalisis situasi dan menyusun strategi." },
 ];
-type Character = { profession_id: string; avatar: { emoji?: string } };
+type Character = { profession_id: string; avatar: { look?: string; skin?: string } };
 
 export default function Home() {
   const { session, profile, loading, error, reload } = useAuth();
@@ -20,7 +20,8 @@ export default function Home() {
   const [char, setChar] = useState<Character | null>(null);
   const [fetched, setFetched] = useState(false);
   const [editing, setEditing] = useState(false);
-  const [emoji, setEmoji] = useState(AVATARS[0]);
+  const [look, setLook] = useState("pendek");
+  const [skin, setSkin] = useState(SKINS[0]);
   const [job, setJob] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
@@ -48,7 +49,7 @@ export default function Home() {
   }
   async function saveCharacter() {
     setBusy(true); setMsg("");
-    const next = { profession_id: job, avatar: { emoji } };
+    const next = { profession_id: job, avatar: { look, skin } };
     const res = await supabase!.from("characters").upsert({ user_id: profile!.id, ...next });
     setBusy(false);
     if (res.error) return setMsg(res.error.message);
@@ -75,9 +76,13 @@ export default function Home() {
   if (!char || editing) return (
     <main className="mx-auto max-w-2xl p-6">
       <h1 className="text-4xl text-brass">Siapkan karaktermu</h1>
-      <h2 className="mt-6 text-2xl">Lambang</h2>
+      <div className="mt-4 flex justify-center rounded bg-chart p-3"><Avatar job={job} look={look} skin={skin} size={150} /></div>
+      <h2 className="mt-6 text-2xl">Penampilan</h2>
       <div className="mt-2 flex flex-wrap gap-2">
-        {AVATARS.map(a => <button key={a} aria-pressed={emoji === a} onClick={() => setEmoji(a)} className={`rounded border-2 p-3 text-3xl ${emoji === a ? "border-brass bg-brass/20" : "border-chart/30"}`}>{a}</button>)}
+        {LOOKS.map(l => <button key={l.id} aria-pressed={look === l.id} onClick={() => setLook(l.id)} className={`rounded border-2 px-4 py-2 ${look === l.id ? "border-brass bg-brass/20" : "border-chart/30"}`}>{l.name}</button>)}
+      </div>
+      <div className="mt-3 flex gap-3">
+        {SKINS.map((c, i) => <button key={c} aria-label={`Warna kulit ${i + 1}`} aria-pressed={skin === c} onClick={() => setSkin(c)} style={{ background: c }} className={`h-10 w-10 rounded-full border-4 ${skin === c ? "border-brass" : "border-transparent"}`} />)}
       </div>
       <h2 className="mt-6 text-2xl">Profesi</h2>
       <div className="mt-2 grid gap-3 sm:grid-cols-2">
@@ -93,10 +98,10 @@ export default function Home() {
     <main className="mx-auto max-w-2xl p-6">
       <h1 className="text-4xl text-brass">Selamat datang, {profile.display_name}</h1>
       <section className="mt-6 flex items-center gap-4 rounded bg-chart p-4 text-sea">
-        <span className="text-5xl">{char.avatar.emoji}</span>
+        <Avatar job={char.profession_id} look={char.avatar.look} skin={char.avatar.skin} />
         <div><h2 className="text-2xl">{mine?.name}</h2><p>Kelas {["X", "XI", "XII"][(profile.grade ?? 10) - 10]}. {mine?.task}</p></div>
       </section>
-      <button className="mt-2 underline" onClick={() => { setEmoji(char.avatar.emoji ?? AVATARS[0]); setJob(char.profession_id); setEditing(true); }}>Ubah karakter</button>
+      <button className="mt-2 underline" onClick={() => { setLook(char.avatar.look ?? "pendek"); setSkin(char.avatar.skin ?? SKINS[0]); setJob(char.profession_id); setEditing(true); }}>Ubah karakter</button>
       <h2 className="mt-8 text-2xl">Peta petualangan</h2>
       <section className="mt-2 rounded border-2 border-dashed border-brass p-4">
         <h3 className="font-title text-xl">🔒 Jalan Menuju Kemerdekaan</h3>
