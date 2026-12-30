@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
-type M = { id: string; title: string; text: string; options: string[] | null; answer: string | null; score: number | null };
-type Data = { story: string; missions: M[]; progress: { name: string; done: number; correct: number; essay: string | null }[] | null };
+import Avatar from "../components/Avatar";
+type M = { id: string; title: string; text: string; options: string[] | null; place: string; who: string; solved: boolean; score: number | null; reward: string | null };
+type Data = { me: { job: string; avatar: { look?: string; skin?: string } } | null; missions: M[]; progress: { name: string; done: number; points: number; essay: string | null }[] | null };
 
 export default function Misi({ eventId, status, teacher }: { eventId: string; status: string; teacher?: boolean }) {
   const [data, setData] = useState<Data | null>(null);
-  const [draft, setDraft] = useState<Record<string, string>>({});
+  const [open, setOpen] = useState<string | null>(null);
+  const [draft, setDraft] = useState("");
   const [msg, setMsg] = useState("");
   const load = useCallback(async () => {
     const r = await supabase!.rpc("get_missions", { p_event: eventId });
@@ -17,36 +19,54 @@ export default function Misi({ eventId, status, teacher }: { eventId: string; st
     const t = setInterval(load, 5000);
     return () => clearInterval(t);
   }, [load, status, teacher]);
-  async function send(id: string, answer: string) {
-    setMsg("");
-    const r = await supabase!.rpc("submit_answer", { p_event: eventId, p_mission: id, p_answer: answer });
-    if (r.error) setMsg(r.error.message);
-    await load();
-  }
-  if (!data) return <p className="mt-3">{msg || "Membuka misi…"}</p>;
+  if (!data) return <p className="mt-3">{msg || "Membuka peta…"}</p>;
   if (teacher) return (
-    <div className="mt-3">
-      <strong>Kemajuan siswa</strong>
-      {data.progress?.map((p, i) => <p key={i}>{p.name}: {p.done}/{data.missions.length} dijawab, {p.correct} benar{p.essay && <span className="block pl-3 text-sm">Analisis: {p.essay}</span>}</p>)}
+    <div className="mt-3"><strong>Kemajuan siswa</strong>
+      {data.progress?.map((p, i) => <p key={i}>{p.name}: {p.done}/{data.missions.length} lokasi, {p.points} poin{p.essay && <span className="block pl-3 text-sm">Analisis: {p.essay}</span>}</p>)}
     </div>
   );
+  const list = data.missions;
+  const current = list.findIndex(m => !m.solved);
+  const m = list.find(x => x.id === open);
+  async function send(answer: string) {
+    const r = await supabase!.rpc("submit_answer", { p_event: eventId, p_mission: m!.id, p_answer: answer });
+    setMsg(r.error ? r.error.message : r.data ? "" : "Belum tepat. Amati lagi, lalu coba sekali lagi!");
+    await load();
+  }
   return (
     <div className="mt-4">
-      <p className="rounded bg-chart p-3 text-sea">📜 {data.story}</p>
-      {msg && <p role="alert" className="mt-2 rounded border border-seal p-3">{msg}</p>}
-      {data.missions.map((m, i) => (
-        <div key={m.id} className="mt-3 rounded border border-chart/30 p-3">
-          <strong>Misi {i + 1}: {m.title}</strong>
-          <p>{m.text}</p>
-          {m.answer ? <p className="mt-1 text-brass">Jawabanmu: {m.answer} {m.score === 100 ? "✅" : m.score === 0 ? "❌" : "(tersimpan)"}</p>
-            : status !== "running" ? <p>Misi terkunci.</p>
-            : m.options ? m.options.map(o => <button key={o} className="mt-2 block w-full rounded border border-brass p-2 text-left" onClick={() => send(m.id, o)}>{o}</button>)
-            : <>
-                <textarea className="field mt-2" rows={4} maxLength={2000} value={draft[m.id] ?? ""} onChange={e => setDraft({ ...draft, [m.id]: e.target.value })} />
-                <button className="btn" disabled={!draft[m.id]?.trim()} onClick={() => send(m.id, draft[m.id])}>Kirim analisis</button>
-              </>}
+      <p>⭐ {list.reduce((a, x) => a + (x.score ?? 0), 0)} poin · {list.filter(x => x.solved).length}/{list.length} lokasi</p>
+      <ol className="relative mt-3 rounded-lg bg-chart p-3 text-sea">
+        {list.map((x, i) => {
+          const locked = !x.solved && i !== current;
+          return (
+            <li key={x.id} className={`flex items-center gap-2 ${i % 2 ? "flex-row-reverse text-right" : ""}`}>
+              <button disabled={locked} onClick={() => { setOpen(x.id); setMsg(""); setDraft(""); }} className={`my-2 w-3/5 rounded-full border-4 p-3 font-title text-lg ${x.solved ? "border-brass bg-brass/40" : locked ? "border-sea/20 opacity-50" : "animate-pulse border-seal bg-white"}`}>
+                {x.solved ? "🏅" : locked ? "🔒" : "📍"} {x.place}
+              </button>
+              {i === current && data.me && <Avatar job={data.me.job} look={data.me.avatar.look} skin={data.me.avatar.skin} size={60} />}
+            </li>
+          );
+        })}
+      </ol>
+      {current === -1 && <p className="mt-3 text-center text-2xl">🎉 Semua lokasi terbuka!</p>}
+      {m && (
+        <div className="fixed inset-0 z-20 overflow-y-auto bg-sea/95 p-4">
+          <div className="mx-auto max-w-xl">
+            <button className="underline" onClick={() => setOpen(null)}>← Kembali ke peta</button>
+            <h3 className="mt-3 font-title text-3xl text-brass">{m.place}</h3>
+            <div className="flex justify-center"><Avatar job={m.options ? "diplomat" : "historian"} size={110} /></div>
+            <p className="text-center">{m.who}</p>
+            {m.solved ? <p className="mt-3 rounded-lg bg-chart p-4 text-lg text-sea">📜 {m.reward ?? "Analisismu sudah tersimpan untuk dinilai guru."}</p> : <>
+              <p className="mt-3 rounded-lg bg-chart p-4 text-lg text-sea">🗝️ Pecahkan misi ini untuk membuka cerita. {m.text}</p>
+              {status !== "running" ? <p className="mt-2">Misi terkunci sampai event berlangsung.</p>
+                : m.options ? m.options.map(o => <button key={o} className="mt-3 block w-full rounded border-2 border-brass p-4 text-left text-lg" onClick={() => send(o)}>{o}</button>)
+                : <><textarea className="field mt-3" rows={5} maxLength={2000} value={draft} onChange={e => setDraft(e.target.value)} /><button className="btn mt-2" disabled={!draft.trim()} onClick={() => send(draft)}>Kirim analisis</button></>}
+            </>}
+            {msg && <p role="alert" className="mt-3 rounded border border-seal p-3">{msg}</p>}
+          </div>
         </div>
-      ))}
+      )}
     </div>
   );
 }
